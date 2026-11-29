@@ -44,10 +44,13 @@ function formatFocal(e: { focalLength?: number; focalLength35mm?: number }): str
   return `${e.focalLength} mm`;
 }
 
+/** Stops to two decimals at most: the RAW decoder's values are 32-bit floats
+ *  and cameras store compensation as fractions such as -2/3. */
 function formatExposureComp(v: number | undefined): string | undefined {
-  if (v === undefined || v === 0) return undefined;
-  const sign = v > 0 ? "+" : "";
-  return `${sign}${v} EV`;
+  if (v === undefined) return undefined;
+  const stops = Math.round(v * 100) / 100;
+  if (stops === 0) return undefined;
+  return `${stops > 0 ? "+" : ""}${stops} EV`;
 }
 
 function formatCameraMatch(e: { baselineExposure?: number | null; baselineShadows?: number | null }): string | undefined {

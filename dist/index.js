@@ -129,7 +129,9 @@ function C(e) {
 	if (e.focalLength) return e.focalLength35mm && e.focalLength35mm !== e.focalLength ? `${e.focalLength} mm (${e.focalLength35mm} mm eq.)` : `${e.focalLength} mm`;
 }
 function w(e) {
-	if (e !== void 0 && e !== 0) return `${e > 0 ? "+" : ""}${e} EV`;
+	if (e === void 0) return;
+	let t = Math.round(e * 100) / 100;
+	if (t !== 0) return `${t > 0 ? "+" : ""}${t} EV`;
 }
 function T(e) {
 	let t = w(e.baselineExposure ?? void 0);

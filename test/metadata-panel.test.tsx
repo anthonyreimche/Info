@@ -111,6 +111,21 @@ describe("the Metadata panel", () => {
     expect(value("Raw exp. bias")).toBeNull();
   });
 
+  // The RAW decoder hands the bias over as a 32-bit float, and cameras store
+  // compensation as a fraction such as -2/3.
+  it("shows stops to two decimals at most", () => {
+    mount(photo("a", { exif: { rawExposureBias: -0.7200000286102295, exposureCompensation: -2 / 3, baselineExposure: 1.0999999 } }));
+    expect(value("Raw exp. bias")).toBe("-0.72 EV");
+    expect(value("Exp. comp.")).toBe("-0.67 EV");
+    expect(screen.getByText("+1.1 EV")).toBeTruthy();
+  });
+
+  it("hides a value that rounds to no stops", () => {
+    mount(photo("a", { exif: { rawExposureBias: 0.0004, exposureCompensation: -0.001 } }));
+    expect(value("Raw exp. bias")).toBeNull();
+    expect(value("Exp. comp.")).toBeNull();
+  });
+
   it("shows no altitude without a position, and sizes under a megabyte in KB or B", () => {
     mount(photo("a", { fileSize: 2048, exif: { gpsAltitude: 70 } }));
     expect(value("Altitude")).toBeNull();
