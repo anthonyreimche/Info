@@ -5,8 +5,8 @@
 
 // Registers the Library "Info" panel (histogram, keywords, metadata). It was
 // core's built-in `core.info` until Safelight 3.2.0 and keeps that panel id, so
-// saved layouts keep it where it was. From Safelight 3.2.8 it also adds a
-// Keywords button to Develop's status bar (StatusKeywords).
+// saved layouts keep it where it was. It also adds a Keywords button to
+// Develop's status bar (StatusKeywords).
 
 import { InfoPanel, infoCss } from "./InfoPanel";
 import { initRuntime } from "./rt";
@@ -20,7 +20,7 @@ export function activate(host: SafelightAPI): void {
   initRuntime(host);
   host.registerStylesheet({
     id: STYLESHEET_ID,
-    css: infoCss(host.ui.tokens) + statusKeywordsCss(host.ui.tokens),
+    css: infoCss(host.ui.tokens) + statusKeywordsCss(),
   });
   host.registerPanel({
     id: PANEL_ID,

@@ -7,10 +7,10 @@
 // develop pipeline with its saved edits) plus the keywords and the metadata
 // readout. Docked right of the grid by default.
 
-import { KeywordEditor, keywordEditorCss } from "./KeywordEditor";
+import { KeywordEditor } from "./KeywordEditor";
 import { MetadataPanel, metadataCss } from "./MetadataPanel";
 import { React, api } from "./rt";
-import type { HistogramData, UiTokens } from "./safelight";
+import type { HistogramData, UITokens } from "./safelight";
 
 export const INFO_CLASS = "safelight-info";
 
@@ -18,12 +18,10 @@ export const INFO_CLASS = "safelight-info";
  *  app's Tailwind build never scans an extension). `:where()` drops the rules
  *  to zero specificity, so any stylesheet that restyles `button` or `input`
  *  (Custom Input Styling, a user's own CSS) wins over them as it wins over
- *  core's layered utilities. The `html.sl-larger-text` rules repeat core's
- *  Accessibility ▸ Larger text rules for 10 and 11 px text. */
-export function infoCss(t: UiTokens): string {
+ *  core's layered utilities. */
+export function infoCss(t: UITokens): string {
   return `
 :where(.${INFO_CLASS}) { display: flex; flex-direction: column; }
-${keywordEditorCss(t).trim()}
 ${metadataCss(t).trim()}
 `;
 }

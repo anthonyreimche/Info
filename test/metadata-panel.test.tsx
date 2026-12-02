@@ -111,6 +111,27 @@ describe("the Metadata panel", () => {
     expect(value("Raw exp. bias")).toBeNull();
   });
 
+  it("names the camera once when its model repeats the make", () => {
+    mount(photo("a", { exif: { cameraMake: "Canon", cameraModel: "Canon EOS R7" } }));
+    expect(value("Camera")).toBe("Canon EOS R7");
+    cleanup();
+    mount(photo("b", { exif: { cameraMake: "NIKON CORPORATION", cameraModel: "NIKON D7000" } }));
+    expect(value("Camera")).toBe("NIKON D7000");
+    cleanup();
+    mount(photo("c", { exif: { cameraMake: "Panasonic", cameraModel: "DC-G9" } }));
+    expect(value("Camera")).toBe("Panasonic DC-G9");
+  });
+
+  it("hides a serial number the camera left as zeros", () => {
+    mount(photo("a", { exif: { lensSerial: "0000000000", bodySerial: "000000" } }));
+    expect(value("Lens S/N")).toBeNull();
+    expect(value("Body S/N")).toBeNull();
+    cleanup();
+    mount(photo("b", { exif: { lensSerial: "0000412345", bodySerial: "032021001234" } }));
+    expect(value("Lens S/N")).toBe("0000412345");
+    expect(value("Body S/N")).toBe("032021001234");
+  });
+
   // The RAW decoder hands the bias over as a 32-bit float, and cameras store
   // compensation as a fraction such as -2/3.
   it("shows stops to two decimals at most", () => {

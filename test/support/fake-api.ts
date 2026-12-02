@@ -1,37 +1,55 @@
 // A stand-in Safelight API over real React and zustand. The catalogue store edits
 // ratings and keywords the way core's does (an added keyword a photo already
 // has is skipped), and records every action called. Panel, Rating and
-// Histogram are small stand-ins with core's labels; the host's catalogue and
-// broadcast calls are recorded, and `broadcast` delivers a message to every
-// listener as core's same-window fan-out does.
+// Histogram are small stand-ins with core's labels. Each kit control renders a
+// plain element marked with data-kit, and KeywordInput and Popover record the
+// props of their latest render, so tests can see what the extension handed
+// core. The host's catalogue and broadcast calls are recorded, and `broadcast`
+// delivers a message to every listener as core's same-window fan-out does.
 
 import * as React from "react";
-import { create } from "zustand";
+import { create, type StoreApi as ZustandStore, type UseBoundStore } from "zustand";
 import type {
   BroadcastMessage,
   CatalogPhoto,
-  CatalogStoreState,
+  CatalogState,
   HistogramData,
   HistogramProps,
+  KeywordInputProps,
   PanelContribution,
   PanelProps,
+  PopoverProps,
   RatingProps,
   SafelightAPI,
   SlotContribution,
-  StoreApi,
+  StackProps,
+  StatusButtonProps,
   StylesheetContribution,
-  UiTokens,
+  TextProps,
+  UITokens,
 } from "../../src/safelight";
 
-export const TOKENS: UiTokens = {
-  surface1: "var(--color-surface-1)",
-  surface2: "var(--color-surface-2)",
-  surface3: "var(--color-surface-3)",
-  border: "var(--color-border)",
-  textPrimary: "var(--color-text-primary)",
-  textSecondary: "var(--color-text-secondary)",
+type StoreApi<T> = UseBoundStore<ZustandStore<T>>;
+
+export type FakeCatalogState = Pick<
+  CatalogState,
+  | "photos"
+  | "selectedIds"
+  | "activePhotoId"
+  | "fileAccessNonce"
+  | "setRating"
+  | "addKeyword"
+  | "removeKeyword"
+  | "addKeywords"
+  | "removeKeywords"
+>;
+
+type Tokens = Pick<UITokens, "textMuted" | "textSecondary" | "textSm">;
+
+export const TOKENS: Tokens = {
   textMuted: "var(--color-text-muted)",
-  accent: "var(--color-accent)",
+  textSecondary: "var(--color-text-secondary)",
+  textSm: "var(--sl-text-sm)",
 };
 
 export type CatalogCall =
@@ -43,7 +61,7 @@ export type CatalogCall =
 
 export interface Rig {
   api: SafelightAPI;
-  catalog: StoreApi<CatalogStoreState>;
+  catalog: StoreApi<FakeCatalogState>;
   /** Every catalogue store action called, in order. */
   calls: CatalogCall[];
   /** Every id passed to `catalog.settleSelectedPhoto`, in order. */
@@ -55,10 +73,10 @@ export interface Rig {
   panels: PanelContribution[];
   stylesheets: StylesheetContribution[];
   slots: SlotContribution[];
-  /** How many api.ui.onEscape takers hold the key now. */
-  escapeTakers(): number;
-  /** Press Escape: the newest taker gets it, as core's escape stack does. */
-  pressEscape(): void;
+  /** The props of the latest KeywordInput render, or null before one. */
+  keywordInput(): KeywordInputProps | null;
+  /** The props of the latest Popover render, or null before one. */
+  popover(): PopoverProps | null;
   broadcast(message: BroadcastMessage): void;
   /** How many onBroadcast listeners are subscribed now. */
   listenerCount(): number;
@@ -70,14 +88,23 @@ export function photo(id: string, extra: Partial<CatalogPhoto> = {}): CatalogPho
   return {
     id,
     filename: `${id}.jpg`,
+    relPath: `${id}.jpg`,
+    folder: "",
+    directoryHandle: null,
+    fileHandle: null,
+    thumbnailBlob: null,
     thumbnailUrl: `blob:${id}`,
     width: 6000,
     height: 4000,
     fileSize: 5 * (1 << 20),
     mimeType: "image/jpeg",
     rating: 0,
+    colorLabel: "none",
+    flag: "none",
     rotation: 0,
     keywords: [],
+    dateCreated: 0,
+    dateImported: 0,
     exif: {},
     ...extra,
   };
@@ -116,6 +143,24 @@ function Rating({ value, onChange }: RatingProps) {
   );
 }
 
+function Text({ tone = "primary", size = "sm", children }: TextProps) {
+  return React.createElement("span", { "data-kit": "Text", "data-tone": tone, "data-size": size }, children);
+}
+
+function Stack({ gap, children }: StackProps) {
+  return React.createElement("div", { "data-kit": "Stack", "data-gap": gap }, children);
+}
+
+function StatusButton({ pressed, expanded, type = "button", ...rest }: StatusButtonProps) {
+  return React.createElement("button", {
+    ...rest,
+    type,
+    "aria-pressed": pressed,
+    "aria-expanded": expanded,
+    "data-kit": "StatusButton",
+  });
+}
+
 export function fakeApi({
   photos = [],
   activePhotoId = null,
@@ -134,10 +179,11 @@ export function fakeApi({
   const panels: PanelContribution[] = [];
   const stylesheets: StylesheetContribution[] = [];
   const slots: SlotContribution[] = [];
-  const escape: (() => void)[] = [];
   const listeners = new Set<(message: BroadcastMessage) => void>();
+  let keywordInput: KeywordInputProps | null = null;
+  let popover: PopoverProps | null = null;
 
-  const catalog: StoreApi<CatalogStoreState> = create<CatalogStoreState>()((set) => {
+  const catalog = create<FakeCatalogState>()((set) => {
     const commit = (ids: string[], edit: (p: CatalogPhoto) => CatalogPhoto) => {
       const hit = new Set(ids);
       set((s) => ({ photos: s.photos.map((p) => (hit.has(p.id) ? edit(p) : p)) }));
@@ -183,34 +229,53 @@ export function fakeApi({
     return React.createElement("canvas", { "aria-label": "Histogram" });
   }
 
-  const api: SafelightAPI = {
+  function KeywordInput(props: KeywordInputProps) {
+    keywordInput = props;
+    const { values, onRemove, removeLabel, placeholder, ariaLabel, tone, inputRef } = props;
+    return React.createElement(
+      "div",
+      { "data-kit": "KeywordInput" },
+      values.map((k) =>
+        React.createElement(
+          "span",
+          { key: k, "data-kit": "Badge", "data-tone": tone },
+          React.createElement("span", { "data-part": "label" }, k),
+          React.createElement("button", { type: "button", onClick: () => onRemove(k), "aria-label": removeLabel?.(k) }, "×"),
+        ),
+      ),
+      React.createElement("input", { ref: inputRef, placeholder, "aria-label": ariaLabel ?? placeholder }),
+    );
+  }
+
+  function Popover(props: PopoverProps) {
+    popover = props;
+    if (!props.open) return null;
+    return React.createElement(
+      "div",
+      { role: "dialog", "aria-label": props.ariaLabel, "data-kit": "Popover" },
+      props.children,
+    );
+  }
+
+  const members = {
     version: 1,
     extensionId: "safelight.info",
     react: React,
-    registerPanel: (c) => void panels.push(c),
-    registerStylesheet: (c) => void stylesheets.push(c),
-    registerSlot: (c) => void slots.push(c),
-    ui: {
-      tokens: TOKENS,
-      onEscape: (handler) => {
-        escape.push(handler);
-        return () => {
-          const at = escape.indexOf(handler);
-          if (at >= 0) escape.splice(at, 1);
-        };
-      },
-    },
-    components: { Panel, Histogram, Rating },
+    registerPanel: (c: PanelContribution) => void panels.push(c),
+    registerStylesheet: (c: StylesheetContribution) => void stylesheets.push(c),
+    registerSlot: (c: SlotContribution) => void slots.push(c),
+    ui: { tokens: TOKENS, Text, Stack, StatusButton, KeywordInput },
+    components: { Panel, Histogram, Rating, Popover },
     stores: { useCatalogStore: catalog },
     catalog: {
-      settleSelectedPhoto: async (id) => void settled.push(id),
-      renderHistogram: (p) => {
+      settleSelectedPhoto: async (id: string | null) => void settled.push(id),
+      renderHistogram: (p: CatalogPhoto) => {
         rendered.push(p);
         return histogram(p);
       },
     },
     events: {
-      onBroadcast: (handler) => {
+      onBroadcast: (handler: (message: BroadcastMessage) => void) => {
         listeners.add(handler);
         return () => void listeners.delete(handler);
       },
@@ -219,7 +284,8 @@ export function fakeApi({
   };
 
   return {
-    api,
+    // Only the members the extension touches exist; the rest of the API stays absent.
+    api: members as unknown as SafelightAPI,
     catalog,
     calls,
     settled,
@@ -228,8 +294,8 @@ export function fakeApi({
     panels,
     stylesheets,
     slots,
-    escapeTakers: () => escape.length,
-    pressEscape: () => escape[escape.length - 1]?.(),
+    keywordInput: () => keywordInput,
+    popover: () => popover,
     broadcast: (message) => {
       for (const l of [...listeners]) l(message);
     },

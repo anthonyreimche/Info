@@ -4,7 +4,7 @@
 // be preserved in derived versions.
 
 import { React, api } from "./rt";
-import type { UiTokens } from "./safelight";
+import type { UITokens } from "./safelight";
 
 export const EMPTY_CLASS = "safelight-info-empty";
 export const RATING_ROW_CLASS = "safelight-info-rating";
@@ -13,15 +13,14 @@ export const ROW_CLASS = "safelight-info-field";
 export const LABEL_CLASS = "safelight-info-label";
 export const VALUE_CLASS = "safelight-info-value";
 
-export function metadataCss(t: UiTokens): string {
+export function metadataCss(t: UITokens): string {
   return `
-:where(.${EMPTY_CLASS}) { font-size: 11px; color: ${t.textMuted}; }
-:where(.${RATING_ROW_CLASS}) { margin-bottom: 0.375rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 11px; }
+:where(.${EMPTY_CLASS}) { font-size: ${t.textSm}; color: ${t.textMuted}; }
+:where(.${RATING_ROW_CLASS}) { margin-bottom: 0.375rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: ${t.textSm}; }
 :where(.${LIST_CLASS} > :not(:last-child)) { margin-block-end: 0.125rem; }
-:where(.${ROW_CLASS}) { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 11px; }
+:where(.${ROW_CLASS}) { display: flex; justify-content: space-between; gap: 0.5rem; font-size: ${t.textSm}; }
 :where(.${LABEL_CLASS}) { flex-shrink: 0; color: ${t.textMuted}; }
 :where(.${VALUE_CLASS}) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: ${t.textSecondary}; }
-html.sl-larger-text .${EMPTY_CLASS}, html.sl-larger-text .${RATING_ROW_CLASS}, html.sl-larger-text .${ROW_CLASS} { font-size: 13px !important; line-height: 1.45 !important; }
 `;
 }
 
@@ -85,6 +84,23 @@ function formatLens(e: {
   return e.lens;
 }
 
+/** Makers write their company name as the make and often repeat its first
+ *  word in the model ("NIKON CORPORATION" + "NIKON D7000"). */
+function formatCamera(e: { cameraMake?: string; cameraModel?: string }): string | undefined {
+  const make = e.cameraMake?.trim();
+  const model = e.cameraModel?.trim();
+  if (!model) return make || undefined;
+  if (!make) return model;
+  const brand = make.split(/\s+/)[0].toLowerCase();
+  if (model.split(/\s+/)[0].toLowerCase() === brand) return model;
+  return `${make} ${model}`;
+}
+
+/** Cameras and lenses without a recorded serial write zeros in its place. */
+function formatSerial(v: string | undefined): string | undefined {
+  return v && !/^0+$/.test(v.trim()) ? v : undefined;
+}
+
 export function MetadataPanel() {
   const { Panel, Rating } = api.components;
   const useCatalogStore = api.stores.useCatalogStore;
@@ -107,7 +123,6 @@ export function MetadataPanel() {
   }
 
   const e = photo.exif;
-  const camera = [e.cameraMake, e.cameraModel].filter(Boolean).join(" ");
   const hasGps = e.gpsLatitude !== undefined && e.gpsLongitude !== undefined;
 
   const rows: [string, string | undefined][] = [
@@ -115,11 +130,11 @@ export function MetadataPanel() {
     ["Artist", e.artist],
     ["Copyright", e.copyright],
     ["Description", e.imageDescription],
-    ["Camera", camera || undefined],
-    ["Body S/N", e.bodySerial],
+    ["Camera", formatCamera(e)],
+    ["Body S/N", formatSerial(e.bodySerial)],
     ["Software", e.software],
     ["Lens", formatLens(e)],
-    ["Lens S/N", e.lensSerial],
+    ["Lens S/N", formatSerial(e.lensSerial)],
     ["Focal length", formatFocal(e)],
     ["Max aperture", e.maxAperture ? `f/${e.maxAperture}` : undefined],
     ["Aperture", e.aperture ? `f/${e.aperture}` : undefined],
