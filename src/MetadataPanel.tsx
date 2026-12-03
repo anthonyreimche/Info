@@ -64,9 +64,11 @@ function formatCoord(lat: number | undefined, lon: number | undefined): string |
   return `${Math.abs(lat).toFixed(4)}° ${ns}, ${Math.abs(lon).toFixed(4)}° ${ew}`;
 }
 
+/** Metres to a tenth, as core reads a camera's own altitude: a track's
+ *  interpolated one comes unrounded. */
 function formatAltitude(v: number | undefined): string | undefined {
   if (v === undefined) return undefined;
-  return `${v} m`;
+  return `${Math.round(v * 10) / 10} m`;
 }
 
 function formatDistance(v: number | undefined): string | undefined {

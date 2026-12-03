@@ -88,7 +88,7 @@ function g(e, t) {
 	return `${Math.abs(e).toFixed(4)}° ${n}, ${Math.abs(t).toFixed(4)}° ${r}`;
 }
 function _(e) {
-	if (e !== void 0) return `${e} m`;
+	if (e !== void 0) return `${Math.round(e * 10) / 10} m`;
 }
 function v(e) {
 	if (e !== void 0) return e >= 1 ? `${e} m` : `${Math.round(e * 100)} cm`;

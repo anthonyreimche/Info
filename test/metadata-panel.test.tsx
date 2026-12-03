@@ -147,6 +147,15 @@ describe("the Metadata panel", () => {
     expect(value("Exp. comp.")).toBeNull();
   });
 
+  it("rounds an altitude to a tenth of a metre, as the camera's own is read", () => {
+    const at = (gpsAltitude: number) => ({ exif: { gpsLatitude: 49, gpsLongitude: -123, gpsAltitude } });
+    mount(photo("a", at(116.28333333333333)));
+    expect(value("Altitude")).toBe("116.3 m");
+    cleanup();
+    mount(photo("b", at(-12.04)));
+    expect(value("Altitude")).toBe("-12 m");
+  });
+
   it("shows no altitude without a position, and sizes under a megabyte in KB or B", () => {
     mount(photo("a", { fileSize: 2048, exif: { gpsAltitude: 70 } }));
     expect(value("Altitude")).toBeNull();
