@@ -4,7 +4,9 @@
 // be preserved in derived versions.
 
 import { React, api } from "./rt";
-import type { UITokens } from "./safelight";
+import type { SafelightAPI, UITokens } from "./safelight";
+
+type Translate = SafelightAPI["i18n"]["t"];
 
 export const EMPTY_CLASS = "safelight-info-empty";
 export const RATING_ROW_CLASS = "safelight-info-rating";
@@ -36,10 +38,10 @@ function formatDate(s: string | undefined): string | undefined {
   return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}` : s;
 }
 
-function formatFocal(e: { focalLength?: number; focalLength35mm?: number }): string | undefined {
+function formatFocal(e: { focalLength?: number; focalLength35mm?: number }, t: Translate): string | undefined {
   if (!e.focalLength) return undefined;
   if (e.focalLength35mm && e.focalLength35mm !== e.focalLength)
-    return `${e.focalLength} mm (${e.focalLength35mm} mm eq.)`;
+    return t("{focal} mm ({equivalent} mm eq.)", { focal: e.focalLength, equivalent: e.focalLength35mm });
   return `${e.focalLength} mm`;
 }
 
@@ -52,16 +54,21 @@ function formatExposureComp(v: number | undefined): string | undefined {
   return `${stops > 0 ? "+" : ""}${stops} EV`;
 }
 
-function formatCameraMatch(e: { baselineExposure?: number | null; baselineShadows?: number | null }): string | undefined {
+function formatCameraMatch(
+  e: { baselineExposure?: number | null; baselineShadows?: number | null },
+  t: Translate,
+): string | undefined {
   const exposure = formatExposureComp(e.baselineExposure ?? undefined);
-  return exposure && e.baselineShadows ? `${exposure}, Shadows +${e.baselineShadows}` : exposure;
+  return exposure && e.baselineShadows ? t("{exposure}, Shadows +{shadows}", { exposure, shadows: e.baselineShadows }) : exposure;
 }
 
-function formatCoord(lat: number | undefined, lon: number | undefined): string | undefined {
+/** One message per hemisphere pair: languages name the compass points their
+ *  own way, and some put them before the degrees. */
+function formatCoord(lat: number | undefined, lon: number | undefined, t: Translate): string | undefined {
   if (lat === undefined || lon === undefined) return undefined;
-  const ns = lat >= 0 ? "N" : "S";
-  const ew = lon >= 0 ? "E" : "W";
-  return `${Math.abs(lat).toFixed(4)}° ${ns}, ${Math.abs(lon).toFixed(4)}° ${ew}`;
+  const values = { lat: Math.abs(lat).toFixed(4), lon: Math.abs(lon).toFixed(4) };
+  if (lat >= 0) return lon >= 0 ? t("{lat}° N, {lon}° E", values) : t("{lat}° N, {lon}° W", values);
+  return lon >= 0 ? t("{lat}° S, {lon}° E", values) : t("{lat}° S, {lon}° W", values);
 }
 
 /** Metres to a tenth, as core reads a camera's own altitude: a track's
@@ -110,6 +117,7 @@ export function MetadataPanel() {
     s.photos.find((p) => p.id === s.activePhotoId),
   );
   const setRating = useCatalogStore((s) => s.setRating);
+  const t = api.i18n.useT();
   // A RAW imported from its camera preview has the preview's size until its
   // metadata is read from the whole file: read it now for the photo shown.
   const pendingId = photo?.metadataPending ? photo.id : null;
@@ -118,8 +126,8 @@ export function MetadataPanel() {
   }, [pendingId]);
   if (!photo) {
     return (
-      <Panel title="Metadata">
-        <p className={EMPTY_CLASS}>Select a photo</p>
+      <Panel id="Metadata" title={t("Metadata")}>
+        <p className={EMPTY_CLASS}>{t("Select a photo")}</p>
       </Panel>
     );
   }
@@ -137,7 +145,7 @@ export function MetadataPanel() {
     ["Software", e.software],
     ["Lens", formatLens(e)],
     ["Lens S/N", formatSerial(e.lensSerial)],
-    ["Focal length", formatFocal(e)],
+    ["Focal length", formatFocal(e, t)],
     ["Max aperture", e.maxAperture ? `f/${e.maxAperture}` : undefined],
     ["Aperture", e.aperture ? `f/${e.aperture}` : undefined],
     ["Shutter", e.shutterSpeed],
@@ -146,7 +154,7 @@ export function MetadataPanel() {
     ["Exp. mode", e.exposureMode],
     ["Exp. comp.", formatExposureComp(e.exposureCompensation)],
     ["Raw exp. bias", formatExposureComp(e.rawExposureBias)],
-    ["Camera match", formatCameraMatch(e)],
+    ["Camera match", formatCameraMatch(e, t)],
     ["Metering", e.meteringMode],
     ["White balance", e.whiteBalance],
     ["Flash", e.flash],
@@ -154,7 +162,7 @@ export function MetadataPanel() {
     ["Scene", e.sceneCaptureType],
     ["Colour space", e.colorSpace],
     ["Date", formatDate(e.dateTimeOriginal)],
-    ["Location", formatCoord(e.gpsLatitude, e.gpsLongitude)],
+    ["Location", formatCoord(e.gpsLatitude, e.gpsLongitude, t)],
     ["Altitude", hasGps ? formatAltitude(e.gpsAltitude) : undefined],
     [
       "Dimensions",
@@ -168,9 +176,9 @@ export function MetadataPanel() {
   const visible = rows.filter((r): r is [string, string] => Boolean(r[1]));
 
   return (
-    <Panel title="Metadata">
+    <Panel id="Metadata" title={t("Metadata")}>
       <div className={RATING_ROW_CLASS}>
-        <span className={LABEL_CLASS}>Rating</span>
+        <span className={LABEL_CLASS}>{t("Rating")}</span>
         <Rating
           value={photo.rating}
           onChange={(r) => setRating(photo.id, r)}
@@ -180,7 +188,7 @@ export function MetadataPanel() {
       <dl className={LIST_CLASS}>
         {visible.map(([k, v]) => (
           <div key={k} className={ROW_CLASS}>
-            <dt className={LABEL_CLASS}>{k}</dt>
+            <dt className={LABEL_CLASS}>{t(k)}</dt>
             <dd className={VALUE_CLASS} title={v}>
               {v}
             </dd>

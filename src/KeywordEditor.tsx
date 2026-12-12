@@ -17,6 +17,7 @@ export function KeywordEditor({ focusOnOpen = false }: { focusOnOpen?: boolean }
   const addKeywords = useCatalogStore((s) => s.addKeywords);
   const removeKeywords = useCatalogStore((s) => s.removeKeywords);
   const fieldRef = React.useRef<HTMLInputElement>(null);
+  const t = api.i18n.useT();
 
   const targetIds = React.useMemo(() => {
     if (selectedIds.size > 1) return [...selectedIds];
@@ -89,7 +90,7 @@ export function KeywordEditor({ focusOnOpen = false }: { focusOnOpen?: boolean }
     <Stack gap={4}>
       {targetIds.length > 1 && (
         <Text size="xs" tone="muted">
-          Editing {targetIds.length} photos (shared keywords)
+          {t("Editing {count} photos (shared keywords)", { count: targetIds.length })}
         </Text>
       )}
       <KeywordInput
@@ -97,9 +98,9 @@ export function KeywordEditor({ focusOnOpen = false }: { focusOnOpen?: boolean }
         onAdd={add}
         onRemove={remove}
         suggestions={suggestions}
-        placeholder="Add keyword…"
-        ariaLabel="Add keyword"
-        removeLabel={(k) => `Remove keyword ${k}`}
+        placeholder={t("Add keyword…")}
+        ariaLabel={t("Add keyword")}
+        removeLabel={(k) => t("Remove keyword {keyword}", { keyword: k })}
         inputRef={fieldRef}
       />
     </Stack>

@@ -27,6 +27,7 @@ export function StatusKeywords() {
   const hasPhoto = api.stores.useCatalogStore((s) => s.activePhotoId !== null);
   const [open, setOpen] = React.useState(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const t = api.i18n.useT();
 
   if (!hasPhoto) return null;
 
@@ -34,16 +35,16 @@ export function StatusKeywords() {
     <div ref={rootRef} className={STATUS_KEYWORDS_CLASS}>
       <StatusButton
         onClick={() => setOpen((o) => !o)}
-        title="Add or remove this photo's keywords"
+        title={t("Add or remove this photo's keywords")}
         aria-haspopup="dialog"
         expanded={open}
       >
-        Keywords
+        {t("Keywords")}
       </StatusButton>
       <Popover
         open={open}
         onClose={() => setOpen(false)}
-        ariaLabel="Keywords"
+        ariaLabel={t("Keywords")}
         anchor={rootRef}
         placement="top-start"
       >

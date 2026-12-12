@@ -19,10 +19,14 @@ In Develop, a **Keywords** button in the bottom bar, after the photo's flag,
 stars and colour label, opens the same keyword editor above the bar, so you
 can tag the photo you're editing without going back to the Library.
 
-Info needs Safelight 3.2.9 or later.
+Info needs Safelight 3.2.11 or later.
 
 Until Safelight 3.2.0 this panel was built in. It keeps the built-in panel's
 id (`core.info`), so layouts saved before then keep it where it was.
+
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel and the Keywords button follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Keywords, and the values a camera wrote (its exposure program, metering mode and the like), show as they were written.
 
 ## Development
 

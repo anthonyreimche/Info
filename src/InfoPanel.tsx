@@ -28,10 +28,11 @@ ${metadataCss(t).trim()}
 
 export function InfoPanel() {
   const { Panel } = api.components;
+  const t = api.i18n.useT();
   return (
     <div className={INFO_CLASS}>
       <LibraryHistogram />
-      <Panel title="Keywords">
+      <Panel id="Keywords" title={t("Keywords")}>
         <KeywordEditor />
       </Panel>
       <MetadataPanel />
