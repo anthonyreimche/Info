@@ -105,6 +105,26 @@ function formatCamera(e: { cameraMake?: string; cameraModel?: string }): string 
   return `${make} ${model}`;
 }
 
+/** The fixed words core's EXIF reader names camera settings with (exposure
+ *  program and mode, metering, white balance, flash, scene type, colour
+ *  space): shown in the interface's language. Names such as "sRGB" or "D65",
+ *  and anything else a camera wrote, show as written. */
+export const CAMERA_SETTING_WORDS: readonly string[] = [
+  "Manual", "Program", "Aperture priority", "Shutter priority", "Creative", "Action", "Portrait", "Landscape",
+  "Average", "Center-weighted", "Spot", "Multi-spot", "Multi-segment", "Partial",
+  "Daylight", "Fluorescent", "Tungsten", "Flash", "Fine weather", "Cloudy", "Shade",
+  "Daylight fluorescent", "Day white fluorescent", "Cool white fluorescent", "White fluorescent",
+  "Standard light A", "Standard light B", "Standard light C", "ISO studio tungsten",
+  "Auto", "Auto bracket", "Standard", "Night", "Uncalibrated",
+  "Auto, fired", "Auto, did not fire", "Off", "On, fired", "On, did not fire", "Fired", "Did not fire",
+];
+
+const SETTING_WORDS = new Set(CAMERA_SETTING_WORDS);
+
+function formatSetting(v: string | undefined, t: Translate): string | undefined {
+  return v && SETTING_WORDS.has(v) ? t(v) : v;
+}
+
 /** Cameras and lenses without a recorded serial write zeros in its place. */
 function formatSerial(v: string | undefined): string | undefined {
   return v && !/^0+$/.test(v.trim()) ? v : undefined;
@@ -150,17 +170,17 @@ export function MetadataPanel() {
     ["Aperture", e.aperture ? `f/${e.aperture}` : undefined],
     ["Shutter", e.shutterSpeed],
     ["ISO", e.iso ? `${e.iso}` : undefined],
-    ["Program", e.exposureProgram],
-    ["Exp. mode", e.exposureMode],
+    ["Exp. program", formatSetting(e.exposureProgram, t)],
+    ["Exp. mode", formatSetting(e.exposureMode, t)],
     ["Exp. comp.", formatExposureComp(e.exposureCompensation)],
     ["Raw exp. bias", formatExposureComp(e.rawExposureBias)],
     ["Camera match", formatCameraMatch(e, t)],
-    ["Metering", e.meteringMode],
-    ["White balance", e.whiteBalance],
-    ["Flash", e.flash],
+    ["Metering", formatSetting(e.meteringMode, t)],
+    ["White balance", formatSetting(e.whiteBalance, t)],
+    ["Flash", formatSetting(e.flash, t)],
     ["Focus dist.", formatDistance(e.subjectDistance)],
-    ["Scene", e.sceneCaptureType],
-    ["Colour space", e.colorSpace],
+    ["Scene", formatSetting(e.sceneCaptureType, t)],
+    ["Colour space", formatSetting(e.colorSpace, t)],
     ["Date", formatDate(e.dateTimeOriginal)],
     ["Location", formatCoord(e.gpsLatitude, e.gpsLongitude, t)],
     ["Altitude", hasGps ? formatAltitude(e.gpsAltitude) : undefined],

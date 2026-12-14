@@ -112,82 +112,86 @@ function b(e) {
 	let r = t.split(/\s+/)[0].toLowerCase();
 	return n.split(/\s+/)[0].toLowerCase() === r ? n : `${t} ${n}`;
 }
-function x(e) {
+var x = new Set(/* @__PURE__ */ "Manual.Program.Aperture priority.Shutter priority.Creative.Action.Portrait.Landscape.Average.Center-weighted.Spot.Multi-spot.Multi-segment.Partial.Daylight.Fluorescent.Tungsten.Flash.Fine weather.Cloudy.Shade.Daylight fluorescent.Day white fluorescent.Cool white fluorescent.White fluorescent.Standard light A.Standard light B.Standard light C.ISO studio tungsten.Auto.Auto bracket.Standard.Night.Uncalibrated.Auto, fired.Auto, did not fire.Off.On, fired.On, did not fire.Fired.Did not fire".split("."));
+function S(e, t) {
+	return e && x.has(e) ? t(e) : e;
+}
+function C(e) {
 	return e && !/^0+$/.test(e.trim()) ? e : void 0;
 }
-function S() {
-	let { Panel: n, Rating: r } = t.components, u = t.stores.useCatalogStore, S = u((e) => e.photos.find((t) => t.id === e.activePhotoId)), C = u((e) => e.setRating), w = t.i18n.useT(), T = S?.metadataPending ? S.id : null;
+function w() {
+	let { Panel: n, Rating: r } = t.components, u = t.stores.useCatalogStore, x = u((e) => e.photos.find((t) => t.id === e.activePhotoId)), w = u((e) => e.setRating), T = t.i18n.useT(), E = x?.metadataPending ? x.id : null;
 	if (e.useEffect(() => {
-		t.catalog.settleSelectedPhoto(T);
-	}, [T]), !S) return /* @__PURE__ */ e.createElement(n, {
+		t.catalog.settleSelectedPhoto(E);
+	}, [E]), !x) return /* @__PURE__ */ e.createElement(n, {
 		id: "Metadata",
-		title: w("Metadata")
-	}, /* @__PURE__ */ e.createElement("p", { className: i }, w("Select a photo")));
-	let E = S.exif, D = E.gpsLatitude !== void 0 && E.gpsLongitude !== void 0, O = [
-		["Filename", S.filename],
-		["Artist", E.artist],
-		["Copyright", E.copyright],
-		["Description", E.imageDescription],
-		["Camera", b(E)],
-		["Body S/N", x(E.bodySerial)],
-		["Software", E.software],
-		["Lens", y(E)],
-		["Lens S/N", x(E.lensSerial)],
-		["Focal length", p(E, w)],
-		["Max aperture", E.maxAperture ? `f/${E.maxAperture}` : void 0],
-		["Aperture", E.aperture ? `f/${E.aperture}` : void 0],
-		["Shutter", E.shutterSpeed],
-		["ISO", E.iso ? `${E.iso}` : void 0],
-		["Program", E.exposureProgram],
-		["Exp. mode", E.exposureMode],
-		["Exp. comp.", m(E.exposureCompensation)],
-		["Raw exp. bias", m(E.rawExposureBias)],
-		["Camera match", h(E, w)],
-		["Metering", E.meteringMode],
-		["White balance", E.whiteBalance],
-		["Flash", E.flash],
-		["Focus dist.", v(E.subjectDistance)],
-		["Scene", E.sceneCaptureType],
-		["Colour space", E.colorSpace],
-		["Date", f(E.dateTimeOriginal)],
-		["Location", g(E.gpsLatitude, E.gpsLongitude, w)],
-		["Altitude", D ? _(E.gpsAltitude) : void 0],
-		["Dimensions", S.width && S.height ? `${S.width} × ${S.height}` : void 0],
-		["Size", d(S.fileSize)],
-		["Type", S.mimeType || void 0]
+		title: T("Metadata")
+	}, /* @__PURE__ */ e.createElement("p", { className: i }, T("Select a photo")));
+	let D = x.exif, O = D.gpsLatitude !== void 0 && D.gpsLongitude !== void 0, k = [
+		["Filename", x.filename],
+		["Artist", D.artist],
+		["Copyright", D.copyright],
+		["Description", D.imageDescription],
+		["Camera", b(D)],
+		["Body S/N", C(D.bodySerial)],
+		["Software", D.software],
+		["Lens", y(D)],
+		["Lens S/N", C(D.lensSerial)],
+		["Focal length", p(D, T)],
+		["Max aperture", D.maxAperture ? `f/${D.maxAperture}` : void 0],
+		["Aperture", D.aperture ? `f/${D.aperture}` : void 0],
+		["Shutter", D.shutterSpeed],
+		["ISO", D.iso ? `${D.iso}` : void 0],
+		["Exp. program", S(D.exposureProgram, T)],
+		["Exp. mode", S(D.exposureMode, T)],
+		["Exp. comp.", m(D.exposureCompensation)],
+		["Raw exp. bias", m(D.rawExposureBias)],
+		["Camera match", h(D, T)],
+		["Metering", S(D.meteringMode, T)],
+		["White balance", S(D.whiteBalance, T)],
+		["Flash", S(D.flash, T)],
+		["Focus dist.", v(D.subjectDistance)],
+		["Scene", S(D.sceneCaptureType, T)],
+		["Colour space", S(D.colorSpace, T)],
+		["Date", f(D.dateTimeOriginal)],
+		["Location", g(D.gpsLatitude, D.gpsLongitude, T)],
+		["Altitude", O ? _(D.gpsAltitude) : void 0],
+		["Dimensions", x.width && x.height ? `${x.width} × ${x.height}` : void 0],
+		["Size", d(x.fileSize)],
+		["Type", x.mimeType || void 0]
 	].filter((e) => !!e[1]);
 	return /* @__PURE__ */ e.createElement(n, {
 		id: "Metadata",
-		title: w("Metadata")
-	}, /* @__PURE__ */ e.createElement("div", { className: a }, /* @__PURE__ */ e.createElement("span", { className: c }, w("Rating")), /* @__PURE__ */ e.createElement(r, {
-		value: S.rating,
-		onChange: (e) => C(S.id, e),
+		title: T("Metadata")
+	}, /* @__PURE__ */ e.createElement("div", { className: a }, /* @__PURE__ */ e.createElement("span", { className: c }, T("Rating")), /* @__PURE__ */ e.createElement(r, {
+		value: x.rating,
+		onChange: (e) => w(x.id, e),
 		size: "md"
-	})), /* @__PURE__ */ e.createElement("dl", { className: o }, O.map(([t, n]) => /* @__PURE__ */ e.createElement("div", {
+	})), /* @__PURE__ */ e.createElement("dl", { className: o }, k.map(([t, n]) => /* @__PURE__ */ e.createElement("div", {
 		key: t,
 		className: s
-	}, /* @__PURE__ */ e.createElement("dt", { className: c }, w(t)), /* @__PURE__ */ e.createElement("dd", {
+	}, /* @__PURE__ */ e.createElement("dt", { className: c }, T(t)), /* @__PURE__ */ e.createElement("dd", {
 		className: l,
 		title: n
 	}, n)))));
 }
 //#endregion
 //#region src/InfoPanel.tsx
-var C = "safelight-info";
-function w(e) {
+var T = "safelight-info";
+function E(e) {
 	return `
-:where(.${C}) { display: flex; flex-direction: column; }
+:where(.${T}) { display: flex; flex-direction: column; }
 ${u(e).trim()}
 `;
 }
-function T() {
+function D() {
 	let { Panel: n } = t.components, i = t.i18n.useT();
-	return /* @__PURE__ */ e.createElement("div", { className: C }, /* @__PURE__ */ e.createElement(E, null), /* @__PURE__ */ e.createElement(n, {
+	return /* @__PURE__ */ e.createElement("div", { className: T }, /* @__PURE__ */ e.createElement(O, null), /* @__PURE__ */ e.createElement(n, {
 		id: "Keywords",
 		title: i("Keywords")
-	}, /* @__PURE__ */ e.createElement(r, null)), /* @__PURE__ */ e.createElement(S, null));
+	}, /* @__PURE__ */ e.createElement(r, null)), /* @__PURE__ */ e.createElement(w, null));
 }
-function E() {
+function O() {
 	let { Histogram: n } = t.components, r = t.stores.useCatalogStore, i = r((e) => e.activePhotoId), a = r((e) => e.photos.find((t) => t.id === e.activePhotoId)?.thumbnailUrl), o = r((e) => e.photos.find((t) => t.id === e.activePhotoId)?.rotation), s = r((e) => e.photos.find((t) => t.id === e.activePhotoId)?.exif.colorTemperature), c = r((e) => e.fileAccessNonce), [l, u] = e.useState(null), [d, f] = e.useState(0);
 	return e.useEffect(() => {
 		if (i) return t.events.onBroadcast((e) => {
@@ -218,17 +222,17 @@ function E() {
 }
 //#endregion
 //#region src/StatusKeywords.tsx
-var D = "safelight-info-status-keywords";
-function O() {
+var k = "safelight.info.status-keywords", A = "safelight-info-status-keywords";
+function j() {
 	return `
-:where(.${D}) { display: flex; align-items: center; }
+:where(.${A}) { display: flex; align-items: center; }
 `;
 }
-function k() {
+function M() {
 	let { StatusButton: n } = t.ui, { Popover: i } = t.components, a = t.stores.useCatalogStore((e) => e.activePhotoId !== null), [o, s] = e.useState(!1), c = e.useRef(null), l = t.i18n.useT();
 	return a ? /* @__PURE__ */ e.createElement("div", {
 		ref: c,
-		className: D
+		className: A
 	}, /* @__PURE__ */ e.createElement(n, {
 		onClick: () => s((e) => !e),
 		title: l("Add or remove this photo's keywords"),
@@ -244,15 +248,15 @@ function k() {
 }
 //#endregion
 //#region src/index.tsx
-var A = "core.info", j = "safelight.info.styles";
-function M(e) {
+var N = "core.info", P = "safelight.info.styles";
+function F(e) {
 	n(e), e.registerStylesheet({
-		id: j,
-		css: w(e.ui.tokens) + O()
+		id: P,
+		css: E(e.ui.tokens) + j()
 	}), e.registerPanel({
-		id: A,
+		id: N,
 		title: "Info",
-		component: T,
+		component: D,
 		defaultDock: {
 			module: "library",
 			direction: "right",
@@ -260,12 +264,12 @@ function M(e) {
 			width: 280
 		}
 	}), e.registerSlot({
-		id: "safelight.info.status-keywords",
+		id: k,
 		slot: "develop-photo-metadata",
-		component: k
+		component: M
 	});
 }
 //#endregion
-export { A as PANEL_ID, j as STYLESHEET_ID, M as activate };
+export { N as PANEL_ID, P as STYLESHEET_ID, F as activate };
 
 //# sourceMappingURL=index.js.map

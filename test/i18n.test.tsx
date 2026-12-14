@@ -7,7 +7,9 @@
 // by the English: the panel and the status-bar button read it through
 // api.i18n, and what it registers (the panel's title) Safelight translates
 // under the same key. Every locale file translates every key the extension
-// shows. The EXIF values the camera wrote show as the camera wrote them.
+// shows. The camera settings core names in fixed words (exposure program,
+// metering, flash and the rest) show in the language too; anything else the
+// camera wrote shows as the camera wrote it.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -17,7 +19,7 @@ import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { activate } from "../src/index";
 import { InfoPanel } from "../src/InfoPanel";
-import { MetadataPanel } from "../src/MetadataPanel";
+import { CAMERA_SETTING_WORDS, MetadataPanel } from "../src/MetadataPanel";
 import { StatusKeywords } from "../src/StatusKeywords";
 import { React, initRuntime } from "../src/rt";
 import type { CatalogPhoto } from "../src/safelight";
@@ -96,11 +98,12 @@ function mount(rig: Rig, ui: ReactElement): Rig {
   return rig;
 }
 
-/** Every key Info shows: what it registers, and what the panel and the
- *  status-bar button ask for with no photo, one photo with every row, each
- *  hemisphere pair, several photos selected, and the editor open. */
+/** Every key Info shows: what it registers, every camera setting word, and
+ *  what the panel and the status-bar button ask for with no photo, one photo
+ *  with every row, each hemisphere pair, several photos selected, and the
+ *  editor open. */
 function shownKeys(): Set<string> {
-  const keys = new Set<string>();
+  const keys = new Set<string>(CAMERA_SETTING_WORDS);
   const registered = fakeApi();
   activate(registered.api);
   for (const p of registered.panels) keys.add(p.title);
@@ -157,6 +160,19 @@ describe("Info in other languages", () => {
     expect(labels).not.toContain("Focal length");
     expect(screen.getByRole("heading").textContent).toBe(text(fr.Metadata));
     expect(screen.getByText(text(fr["{lat}° N, {lon}° W"]).replace("{lat}", "49.2827").replace("{lon}", "123.1207"))).toBeTruthy();
+  });
+
+  it("shows the camera's settings in the language in use, and an unknown one as the camera wrote it", () => {
+    const fr = locale("fr");
+    mount(fakeApi({ photos: [FULL], activePhotoId: FULL.id, language: "fr", messages: fr }), <MetadataPanel />);
+    const row = (label: string) =>
+      [...document.querySelectorAll("dt")].find((d) => d.textContent === text(fr[label]))?.nextElementSibling?.textContent;
+    expect(row("Exp. program")).toBe(text(fr["Aperture priority"]));
+    expect(row("Exp. program")).not.toBe("Aperture priority");
+    expect(row("Flash")).toBe(text(fr.Off));
+    expect(row("Scene")).toBe(text(fr.Standard));
+    expect(row("Metering")).toBe("Pattern");
+    expect(row("Colour space")).toBe("sRGB");
   });
 
   it("counts the photos being edited in the language in use", () => {
